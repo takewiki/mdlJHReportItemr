@@ -377,32 +377,43 @@ coa_pdf <-function (erpToken = 'C0426D23-1927-4314-8736-A74B2EF7A039', FBillNo =
           
           #outputFile = paste0("COA_",FBillNo, "_", FCumstoerName,".xlsx")
           # 在生成文件名时替换空格
+          
           clean_name <- function(text) {
             text <- as.character(text)
             text <- gsub("\\s+", "_", text)
-            text <- gsub("[&'\"`$;!#*?<>|\\\\/:()\\[\\]{}\\\\]", "_", text, perl = TRUE)
+            # 引号、逗号单独处理
+            text <- gsub('["\',]', "_", text, perl = TRUE)
+            # 其余非法字符，{} 必须转义
+            text <- gsub("[&`$;!#*?<>|\\\\/:()\\[\\]\\{\\}]", "_", text, perl = TRUE)
             text <- gsub("_+", "_", text)
             text <- gsub("^_|_$", "", text)
             text
           }
           
+          
+          
+          
           FCumstoerName = clean_name(FCumstoerName)
           
-          FCumstoerName_six <- substr(FCumstoerName, 1, 6)
+          FCumstoerName_six <- clean_name(substr(FCumstoerName, 1, 6))
           FBillNo_productName <- clean_name(sub(".*@", "", FBillNo))
-          FDate=coa_GetFDate(erpToken = erpToken,FBillNo = FBillNo)
+          FDate_raw = coa_GetFDate(erpToken = erpToken, FBillNo = FBillNo)
+          FDate <- clean_name(as.character(FDate_raw[[1]][1]))
+          
+          
           FBillNo_no <- clean_name(sub("@.*", "", FBillNo))
           
           outputFile = paste0("COA_",FCumstoerName_six,"_",FBillNo_productName,"_",FDate,"_",FBillNo_no,".xlsx")
-          outputFile <- gsub("[()]", "", outputFile)
+          #outputFile <- gsub("[()]", "", outputFile)
           
           pdf_base_name = paste0("COA_",FCumstoerName_six, "_",FBillNo_productName,"_",FDate,"_",FBillNo_no,".pdf")
           
-          pdf_base_name <- gsub("[()]", "", pdf_base_name)
+          #pdf_base_name <- gsub("[()]", "", pdf_base_name)
+          
           xlsx_file_name = paste0(outputDir, "/", outputFile)
+          
           print(xlsx_file_name)
           pdf_full_name = paste0(outputDir, "/", pdf_base_name)
-          
           
           
           
